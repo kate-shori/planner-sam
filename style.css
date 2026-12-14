@@ -1,0 +1,548 @@
+
+
+:root {
+    /* "blue" theme (the default) */
+    --accent: #4a6cf7;      /* buttons, today's border */
+    --accent-dark: #3854d1; /* buttons when you hover */
+    --soft: #e8edff;        /* today's background */
+    --bg: #f4f5f7;          /* page background */
+    --card: #ffffff;        /* white boxes */
+    --text: #222222;
+    --muted: #666666;       /* grey text */
+    --border: #e3e6ee;
+}
+
+body[data-theme="pink"] {
+    --accent: #e0457b;
+    --accent-dark: #c02d62;
+    --soft: #fde6ef;
+    --bg: #fff5f8;
+    --border: #f5d3e0;
+}
+
+body[data-theme="lavender"] {
+    --accent: #8e6bd8;
+    --accent-dark: #7150bd;
+    --soft: #efe8fc;
+    --bg: #f8f5fe;
+    --border: #e3dbf5;
+}
+
+body[data-theme="green"] {
+    --accent: #2f8f5b;
+    --accent-dark: #227045;
+    --soft: #e2f4ea;
+    --bg: #f3f8f4;
+    --border: #d5e8dc;
+}
+
+body[data-theme="night"] {
+    --accent: #7c9cff;
+    --accent-dark: #5f80e8;
+    --soft: #2b3350;
+    --bg: #15171f;
+    --card: #20232e;
+    --text: #e9eaf0;
+    --muted: #a0a4b4;
+    --border: #353948;
+}
+
+
+/* ===== BASIC PAGE LOOK ===== */
+* {
+    box-sizing: border-box; /* makes widths easier to reason about */
+}
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+main {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    background: var(--accent);
+    color: white;
+    font: inherit; /* use the same font as the page */
+    font-size: 15px;
+}
+
+button:hover {
+    background: var(--accent-dark);
+}
+
+input,
+select {
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 15px;
+    background: var(--card);
+    color: var(--text);
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ===== HEADER AND NAV BUTTONS ===== */
+header {
+    background: var(--card);
+    padding: 15px 20px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+.nav-btn {
+    background: var(--border);
+    color: var(--text);
+    margin: 4px;
+}
+
+/* The button for the section you're looking at */
+.nav-btn.active {
+    background: var(--accent);
+    color: white;
+}
+
+/* Hide every section by default... */
+.page {
+    display: none;
+    background: var(--card);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* ...and only show the one with the "active" class */
+.page.active {
+    display: block;
+}
+
+/* ===== FORMS ===== */
+form {
+    display: flex;
+    flex-wrap: wrap; /* lets things go onto a new line on small screens */
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+form input[type="text"] {
+    flex: 1; /* text box takes up the spare space */
+    min-width: 150px;
+}
+
+/* ===== DAILIES LIST ===== */
+#todo-list {
+    list-style: none;
+    padding: 0;
+}
+
+#todo-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+#todo-list li span {
+    flex: 1;
+}
+
+/* A ticked-off task gets crossed out */
+#todo-list li.done span {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.delete-btn {
+    background: #e5484d;
+    padding: 4px 10px;
+    font-size: 13px;
+}
+
+.delete-btn:hover {
+    background: #c23338;
+}
+
+/* ===== LONG TERMS ===== */
+.goal-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.goal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.goal-date {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* The countdown badge, e.g. "12 days left" */
+.countdown {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    background: var(--soft);
+    color: var(--text);
+}
+
+.countdown.ok {        /* more than 3 days left */
+    background: #d4f2e1;
+    color: #1d6b42;
+}
+
+.countdown.soon {      /* 3 days or less */
+    background: #fdf0c2;
+    color: #6b5200;
+}
+
+.countdown.overdue {   /* deadline has passed */
+    background: #ffd6d7;
+    color: #9b1c20;
+}
+
+
+
+/* The countdown bar: one box per day between adding it and the due date.
+   A filled box = a day that has already passed. */
+.progress-blocks {
+    display: flex;
+    gap: 3px;
+    margin: 10px 0 6px;
+}
+
+.block {
+    flex: 1;
+    height: 18px;
+    border-radius: 3px;
+    background: #d4f2e1;   /* pale green = days still to come */
+}
+
+.block.filled {
+    background: #30a46c;   /* green = days gone by */
+}
+
+/* 3 days or less left: the whole bar turns yellow */
+.progress-blocks.warning .block {
+    background: #fdf0c2;
+}
+.progress-blocks.warning .block.filled {
+    background: #f2c200;
+}
+
+/* Past the due date: the whole bar turns red */
+.progress-blocks.late .block,
+.progress-blocks.late .block.filled {
+    background: #e5484d;
+}
+
+.goal-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ===== CALENDAR ===== */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* 7 equal columns, one per day of the week */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.weekdays div {
+    text-align: center;
+    font-weight: bold;
+    padding: 6px 0;
+}
+
+.day {
+    min-height: 80px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.day:hover {
+    border-color: var(--accent);
+}
+
+/* Blank squares before the 1st of the month */
+.day.empty {
+    border: none;
+    cursor: default;
+}
+
+/* Today's date */
+.day.today {
+    background: var(--soft);
+    border-color: var(--accent);
+    font-weight: bold;
+}
+
+/* A coloured label inside a day: an event or a goal deadline.
+   app.js sets the background colour for events. */
+.day-item {
+    display: block;
+    margin-top: 3px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: white;
+    font-size: 11px;
+    font-weight: normal;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Goal deadlines get a dashed outline so they look different from events */
+.day-item.deadline {
+    background: transparent;
+    color: var(--text);
+    border: 1px dashed var(--accent);
+}
+
+/* The colour key under the calendar */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* A small coloured circle used in the key, the modal and settings */
+.dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* ===== POP-UP WINDOW (modal) ===== */
+
+/* The dark see-through layer that covers the page */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;  /* stretch to all four edges of the screen */
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10; /* sit on top of everything else */
+}
+
+/* This class hides the pop-up */
+.modal-backdrop.hidden {
+    display: none;
+}
+
+/* The white box in the middle */
+.modal {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.close-btn {
+    background: transparent;
+    color: var(--text);
+    font-size: 24px;
+    padding: 0 8px;
+}
+
+.close-btn:hover {
+    background: var(--border);
+}
+
+.modal-events {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+.modal-events li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-events li span.event-text {
+    flex: 1;
+}
+
+.event-form {
+    margin-bottom: 0;
+    align-items: center;
+}
+
+/* The event name gets its own full-width row in the pop-up */
+.event-form input[type="text"] {
+    flex-basis: 100%;
+}
+
+.event-form label {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* ===== SETTINGS ===== */
+.theme-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Each theme button shows its own colour (set by app.js) */
+.theme-btn {
+    border: 3px solid transparent;
+}
+
+.theme-btn.chosen {
+    border-color: var(--text);
+}
+
+.type-list {
+    list-style: none;
+    padding: 0;
+}
+
+.type-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+}
+
+.type-list li span.type-name {
+    flex: 1;
+}
+
+.type-list input[type="color"],
+#type-color {
+    width: 44px;
+    height: 36px;
+    padding: 2px;
+}
+/* ===== WELCOME POP-UP ===== */
+.modal.welcome {
+    text-align: center;
+    padding: 30px;
+}
+
+.modal.welcome h3 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+.modal.welcome form {
+    justify-content: center;
+    margin-bottom: 0;
+}
+
+/* ===== REPEATING EVENTS ===== */
+.event-form .full-row {
+    flex-basis: 100%;
+}
+
+.repeat-days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.event-form .hidden {
+    display: none;
+}
+
+.delete-btn.small {
+    font-size: 12px;
+    padding: 4px 8px;
+}
+
+/* ===== THEME SHADES FOR CATEGORIES ===== */
+.setting-row {
+    display: block;
+    margin-top: 12px;
+    font-size: 15px;
+}
+
+.hint.hidden {
+    display: none;
+}
+
+input[type="color"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =-=-=-=-=- NOTES =-=-=-=-=-*/
+/* change from military time to 12hr time */ 
+/* make repeatable daily tasks (like a habit tracker)
+/* streaks option?? everytime you open the page per day, it counts as a streak 
+    /* maybe a little streak counter in the corner of the page 
+/* maybe a little custom affirmations thing, like widgets that you can drag and drop around the page
+/* a greeter for every time you open the app, maybe like every 6 hours after opening the site, with a random motivational quote or something
+/* make the greeter dismissable, click on an x to close it
+/* maybe a little "did you know?" section, with a random tip about productivity or something
+/* fun background ideas to add to settings:
+    /* a subtle gradient that slowly changes colors
+    /* a background that changes based on the time of day (morning, afternoon, evening, night)
+    /* shooting stars background, with a few stars that move across the screen every so often

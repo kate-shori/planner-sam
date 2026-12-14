@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- "defer" means: load app.js, but wait until the whole page is built before running it -->
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <!-- ===== HEADER WITH THE SWITCH BUTTONS ===== -->
+    <header>
+        <!-- app.js changes this to "[name]'s Planner" -->
+        <h1 id="planner-title">My Planner</h1>
+        <nav>
+            <!-- data-section tells app.js which section each button should show -->
+            <button class="nav-btn active" data-section="calendar">Calendar</button>
+            <button class="nav-btn" data-section="dailies">Daily Tasks</button>
+            <button class="nav-btn" data-section="longterms">Projects &amp; Exams</button>
+            <button class="nav-btn" data-section="categories">Categories</button>
+            <button class="nav-btn" data-section="settings">Settings</button>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- ===== CALENDAR SECTION ===== -->
+        <!-- "active" = this is the section shown when the page first opens -->
+        <section id="calendar" class="page active">
+            <div class="calendar-header">
+                <button id="prev-month">&larr; Prev</button>
+                <h2 id="month-title">Month Year</h2>
+                <button id="next-month">Next &rarr;</button>
+            </div>
+            <p class="hint">click a day to add classes and events.</p>
+            <!-- The day names across the top -->
+            <div class="calendar-grid weekdays">
+                <div>sun</div><div>mon</div><div>tue</div><div>wed</div>
+                <div>thu</div><div>fri</div><div>sat</div>
+            </div>
+            <!-- app.js fills this box with the day squares -->
+            <div id="calendar-days" class="calendar-grid"></div>
+            <!-- A little key showing what each color means -->
+            <div id="type-legend" class="legend"></div>
+        </section>
+
+        <!-- ===== DAILY TASKS SECTION ===== -->
+        <section id="dailies" class="page">
+            <h2>Daily Tasks</h2>
+            <form id="todo-form">
+                <input type="text" id="todo-input" placeholder="what do you need to do today?" required>
+                <button type="submit">Add</button>
+            </form>
+            <!-- app.js adds one list item here for every task -->
+            <ul id="todo-list"></ul>
+        </section>
+
+        <!-- ===== PROJECTS & EXAMS SECTION ===== -->
+        <section id="longterms" class="page">
+            <h2>Projects &amp; Exams</h2>
+            <p class="hint">the bar fills in one box for each day that passes. it turns yellow 3 days before the due date, and red when it's late!</p>
+            <form id="goal-form">
+                <input type="text" id="goal-title" placeholder="e.g. history essay or chemistry exam" required>
+                <input type="date" id="goal-date" required>
+                <button type="submit">Add</button>
+            </form>
+            <!-- app.js adds one card here for every goal -->
+            <div id="goal-list"></div>
+        </section>
+
+        <!-- ===== CATEGORIES SECTION (classes, clubs, anything) ===== -->
+        <section id="categories" class="page">
+            <h2>Categories</h2>
+            <p class="hint">add your classes, clubs, sports or anything else. each one gets its own color on the calendar.</p>
+            <form id="type-form">
+                <input type="text" id="type-name" placeholder="e.g. algebra, cheer, art club" required>
+                <!-- type="color" gives you a color picker for free -->
+                <input type="color" id="type-color" value="#e67e22">
+                <button type="submit">Add category</button>
+            </form>
+            <!-- Only shown while categories are using the theme's shades -->
+            <p id="type-color-hint" class="hint hidden">your categories are using shades of your color theme. to pick your own colors, untick "color my categories in shades of the theme" in Settings.</p>
+            <ul id="type-list" class="type-list"></ul>
+        </section>
+
+        <!-- ===== SETTINGS SECTION (color themes) ===== -->
+        <section id="settings" class="page">
+            <h2>Color theme</h2>
+            <!-- app.js adds one button per theme here -->
+            <div id="theme-choices" class="theme-choices"></div>
+            <!-- When ticked, categories use shades of the theme's color -->
+            <label class="setting-row">
+                <input type="checkbox" id="theme-shades-toggle">
+                color my categories in shades of the theme
+            </label>
+
+            <h2>Your name</h2>
+            <form id="rename-form">
+                <input type="text" id="rename-input" placeholder="your name" required>
+                <button type="submit">Save name</button>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- ===== POP-UP WINDOW (modal) FOR ONE CALENDAR DAY ===== -->
+    <!-- It starts hidden. app.js shows it when you click a day. -->
+    <div id="day-modal" class="modal-backdrop hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Day</h3>
+                <button id="modal-close" class="close-btn" aria-label="Close">&times;</button>
+            </div>
+
+            <!-- Events already on this day -->
+            <ul id="modal-events" class="modal-events"></ul>
+
+            <!-- Form to add a new event to this day -->
+            <form id="event-form" class="event-form">
+                <input type="text" id="event-title" placeholder="e.g. biology class" required>
+                <!-- Start and end times. Both are optional. -->
+                <label>Start <input type="time" id="event-start"></label>
+                <label>End <input type="time" id="event-end"></label>
+                <select id="event-type"></select>
+
+                <!-- How often it repeats -->
+                <label class="full-row">Repeats
+                    <select id="event-repeat">
+                        <option value="none">Doesn't repeat</option>
+                        <option value="daily">Every day</option>
+                        <option value="weekly">Every week</option>
+                        <option value="monthly">Every month</option>
+                    </select>
+                </label>
+
+                <!-- Which days of the week (only shown for "Every week") -->
+                <div id="repeat-days" class="repeat-days full-row hidden">
+                    <label><input type="checkbox" value="0"> Sun</label>
+                    <label><input type="checkbox" value="1"> Mon</label>
+                    <label><input type="checkbox" value="2"> Tue</label>
+                    <label><input type="checkbox" value="3"> Wed</label>
+                    <label><input type="checkbox" value="4"> Thu</label>
+                    <label><input type="checkbox" value="5"> Fri</label>
+                    <label><input type="checkbox" value="6"> Sat</label>
+                </div>
+
+                <!-- When to stop repeating (optional, only shown if it repeats) -->
+                <label id="repeat-until-row" class="full-row hidden">Until (optional)
+                    <input type="date" id="event-until">
+                </label>
+
+                <button type="submit">Add</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== WELCOME POP-UP (only shows the very first time) ===== -->
+    <!-- It starts hidden. app.js shows it if no name has been saved yet. -->
+    <div id="welcome-modal" class="modal-backdrop hidden">
+        <div class="modal welcome">
+            <h3>welcome to your planner!</h3>
+            <p>to get started, type your name.</p>
+            <form id="welcome-form">
+                <input type="text" id="welcome-name" placeholder="your name" required>
+                <button type="submit">let's go!</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
