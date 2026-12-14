@@ -1,14 +1,10 @@
 // =====================================================
 //  MY PLANNER - app.js
-//  Everything the page *does* lives in this file.
 // =====================================================
 
 
 // =====================================================
 //  SAVING AND LOADING (localStorage)
-//  localStorage is a small storage box inside your browser.
-//  It can only hold text, so we turn our lists into text
-//  with JSON.stringify, and back into lists with JSON.parse.
 // =====================================================
 
 function loadList(name, startingList) {
@@ -26,7 +22,6 @@ function makeId() {
     return Date.now() + Math.floor(Math.random() * 1000);
 }
 
-// The event types you start with. You can change them in Settings.
 const DEFAULT_TYPES = [
     { id: 1, name: "Class", color: "#3b82f6" },
     { id: 2, name: "Cheer", color: "#e0457b" },
@@ -34,17 +29,12 @@ const DEFAULT_TYPES = [
     { id: 4, name: "Other", color: "#6b7280" }
 ];
 
-// Our data. (The names "todos" and "goals" are kept so nothing
-// you already saved gets lost.)
+// named "todos" and "goals" 
 // A daily task looks like     { text: "Buy milk", done: false }
 // A project/exam looks like   { title: "Chem exam", start: "2026-12-07", date: "2026-12-18" }
 //    (start = the day you added it, date = the due date)
 // An event looks like         { id: 123, date: "2026-12-08", title: "Bio", start: "09:00", end: "10:15", typeId: 1,
 //                               repeat: "weekly", days: [1, 3], until: "2027-05-30", skip: ["2026-12-25"] }
-//    repeat = "none", "daily", "weekly" or "monthly"
-//    days   = which weekdays for "weekly" (0 = Sunday ... 6 = Saturday)
-//    until  = last day it repeats ("" = forever)
-//    skip   = single days you deleted from a repeating event
 // A category looks like       { id: 1, name: "Class", color: "#3b82f6" }
 let todos = loadList("todos");
 let goals = loadList("goals");
@@ -53,14 +43,11 @@ let types = loadList("types", DEFAULT_TYPES);
 
 
 // =====================================================
-//  DATE HELPERS (used by several parts below)
+//  DATE HELPERS 
 // =====================================================
 
 const today = new Date();
 
-// Make a date into "YYYY-MM-DD" text, the same shape the date inputs use,
-// so we can compare dates easily.
-// Note: JavaScript counts months from 0 (January = 0, December = 11).
 function toDateText(year, month, day) {
     const mm = String(month + 1).padStart(2, "0"); // 3 -> "04"
     const dd = String(day).padStart(2, "0");       // 7 -> "07"
@@ -69,9 +56,7 @@ function toDateText(year, month, day) {
 
 const todayText = toDateText(today.getFullYear(), today.getMonth(), today.getDate());
 
-// Turn "2026-12-31" into something friendlier like "31 Dec 2026"
 function prettyDate(dateText, options) {
-    // Adding "T00:00" makes the browser read it as local time, not UTC
     const date = new Date(dateText + "T00:00");
     return date.toLocaleDateString(undefined, options || { day: "numeric", month: "short", year: "numeric" });
 }
@@ -89,7 +74,6 @@ function daysUntil(dateText) {
     return daysBetween(todayText, dateText);
 }
 
-// Find a type by its id. If it was deleted, fall back to plain grey.
 function findType(typeId) {
     const found = types.find(function (t) { return t.id === typeId; });
     return found || { id: 0, name: "No category", color: "#9ca3af" };
@@ -133,11 +117,11 @@ navButtons.forEach(function (button) {
         // Which section does this button want? (from data-section="...")
         const sectionId = button.dataset.section;
 
-        // Remove "active" from every button and every section...
+    
         navButtons.forEach(function (b) { b.classList.remove("active"); });
         pages.forEach(function (p) { p.classList.remove("active"); });
 
-        // ...then add it back only to the clicked button and its section.
+       
         button.classList.add("active");
         document.getElementById(sectionId).classList.add("active");
     });
@@ -154,7 +138,7 @@ const todoList = document.getElementById("todo-list");
 
 // Draw the whole list on the page from the "todos" array
 function showTodos() {
-    todoList.innerHTML = ""; // clear what's there first
+    todoList.innerHTML = ""; 
 
     todos.forEach(function (todo, index) {
         // Build: <li> [checkbox] <span>text</span> [Delete] </li>
@@ -173,7 +157,7 @@ function showTodos() {
         });
 
         const span = document.createElement("span");
-        span.textContent = todo.text; // textContent is safe: it never runs code
+        span.textContent = todo.text; 
 
         const deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
@@ -236,7 +220,7 @@ function urgency(goal) {
     return "ok";
 }
 
-// Work out the countdown words, e.g. "12 days left"
+// The countdown words, e.g. "12 days left"
 function countdownText(goal) {
     const days = daysUntil(goal.date);
     if (days < 0) {
@@ -282,8 +266,7 @@ function makeCountdownBar(goal) {
 function showGoals() {
     goalList.innerHTML = "";
 
-    // Show the closest due date first. slice() makes a copy so we
-    // don't change the saved order.
+    // Show the closest due date first.
     const sorted = goals.slice().sort(function (a, b) {
         return a.date.localeCompare(b.date);
     });
@@ -307,7 +290,7 @@ function showGoals() {
         top.appendChild(title);
         top.appendChild(date);
 
-        // The countdown badge, coloured to match the bar
+        // The countdown badge, colored to match the bar
         const badge = document.createElement("span");
         const level = urgency(goal);
         badge.className = "countdown " + (level === "late" ? "overdue" : level === "warning" ? "soon" : "ok");
@@ -328,7 +311,7 @@ function showGoals() {
             goals.splice(goals.indexOf(goal), 1);
             saveList("goals", goals);
             showGoals();
-            showCalendar(); // the due date should vanish from the calendar too
+            showCalendar(); // the due date will vanish from the calendar too
         });
 
         controls.appendChild(added);
@@ -362,7 +345,7 @@ goalForm.addEventListener("submit", function (event) {
 
 
 // =====================================================
-//  CALENDAR (drawn by hand, no library needed)
+//  CALENDAR
 // =====================================================
 
 const monthTitle = document.getElementById("month-title");
@@ -452,7 +435,7 @@ function showCalendar() {
     const firstOfMonth = new Date(viewYear, viewMonth, 1);
     monthTitle.textContent = firstOfMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
-    // What weekday does the 1st fall on? (0 = Sunday ... 6 = Saturday)
+    // What weekday does the 1st fall on? 
     const startWeekday = firstOfMonth.getDay();
 
     // How many days in this month? Day 0 of NEXT month = last day of this month.
@@ -511,7 +494,7 @@ function showCalendar() {
     showLegend();
 }
 
-// The colour key under the calendar
+// The color key under the calendar
 function showLegend() {
     typeLegend.innerHTML = "";
     types.forEach(function (type) {
@@ -545,7 +528,7 @@ document.getElementById("next-month").addEventListener("click", function () {
 
 
 // =====================================================
-//  POP-UP WINDOW FOR ONE DAY (the "modal")
+//  POP-UP WINDOW FOR ONE DAY 
 // =====================================================
 
 const dayModal = document.getElementById("day-modal");
@@ -705,7 +688,7 @@ eventForm.addEventListener("submit", function (event) {
         return;
     }
 
-    // Which weekdays are ticked? Turn the ticked boxes into numbers like [1, 3]
+    // Which weekdays are ticked? 
     const repeat = eventRepeatSelect.value;
     const days = [];
     repeatDayChecks.forEach(function (box) {
@@ -737,7 +720,7 @@ eventForm.addEventListener("submit", function (event) {
     });
     saveList("events", events);
 
-    // Clear the boxes but keep the same type picked, handy for adding several
+    
     eventTitleInput.value = "";
     eventStartInput.value = "";
     eventEndInput.value = "";
@@ -766,7 +749,7 @@ document.addEventListener("keydown", function (event) {
 
 
 // =====================================================
-//  CATEGORIES PAGE (classes, clubs, anything: names + colours)
+//  CATEGORIES PAGE (classes, clubs, anything: names + colors)
 // =====================================================
 
 const typeList = document.getElementById("type-list");
@@ -777,23 +760,23 @@ const typeColorInput = document.getElementById("type-color");
 function showTypes() {
     typeList.innerHTML = "";
 
-    // Show the hint and fade the new-category colour picker if the theme is choosing colours
+    // Show the hint and fade the new-category coloor picker if the theme is choosing colors
     document.getElementById("type-color-hint").classList.toggle("hidden", !useThemeShades());
     typeColorInput.disabled = useThemeShades();
 
     types.forEach(function (type) {
         const li = document.createElement("li");
 
-        // A colour picker so you can change the colour any time
+        // A color picker so you can change the color any time
         const colorPicker = document.createElement("input");
         colorPicker.type = "color";
         colorPicker.value = categoryColor(type);
-        // While the theme picks the colours, you can't change them here
+        // While the theme picks the colors, you can't change them here
         colorPicker.disabled = useThemeShades();
         colorPicker.addEventListener("input", function () {
             type.color = colorPicker.value;
             saveList("types", types);
-            showCalendar(); // recolour the calendar straight away
+            showCalendar(); // recolor the calendar
         });
 
         const name = document.createElement("span");
@@ -837,14 +820,11 @@ typeForm.addEventListener("submit", function (event) {
 
 
 // =====================================================
-//  SETTINGS: COLOUR THEMES
-//  The colours for each theme live in style.css.
-//  Here we just put data-theme="..." on the <body> and save the choice.
+//  SETTINGS: COLOR THEMES
 // =====================================================
 
-// Each theme has a main colour (for its button) and a list of shades.
+// Each theme has a main color (for its button) and a list of shades.
 // Category 1 gets the 1st shade, category 2 the 2nd, and so on.
-// If you have more categories than shades, it starts again from the 1st.
 const THEMES = [
     { id: "blue", name: "blue", color: "#4a6cf7",
       shades: ["#4a6cf7", "#1e3fa8", "#3b82f6", "#2c4fd6", "#5a8dee", "#163a8a"] },
@@ -858,13 +838,12 @@ const THEMES = [
       shades: ["#5f80e8", "#8a6fe0", "#4a68c9", "#7c9cff", "#6b5bc4", "#3f5bb5"] }
 ];
 
-// Is the "Colour my categories in shades of the theme" box ticked?
-// (It starts ticked. We only save "off" when you untick it.)
+
 function useThemeShades() {
     return localStorage.getItem("themeShades") !== "off";
 }
 
-// The colour to show for a category
+// The color to show for a category
 function categoryColor(type) {
     // Deleted categories stay grey
     if (type.id === 0 || !useThemeShades()) {
@@ -902,7 +881,7 @@ function showThemeButtons() {
         const btn = document.createElement("button");
         btn.className = "theme-btn";
         btn.textContent = theme.name;
-        btn.style.background = theme.color; // each button shows its own colour
+        btn.style.background = theme.color; // each button shows its own color
         if (theme.id === current) {
             btn.classList.add("chosen");
         }
@@ -971,7 +950,7 @@ if (!localStorage.getItem("userName")) {
 
 
 // =====================================================
-//  START UP: draw everything once when the page opens
+//  START UP
 // =====================================================
 applyTheme(localStorage.getItem("theme") || "classic");
 showTodos();
