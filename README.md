@@ -1,4 +1,4 @@
-This is a personal project planner app, inspired by my little sister Sam. 
+This is a personal project planner app inspired by my little sister, Sam. 
 The app has three main functions: calendar, daily tasks, and long term goals (projects and exams)
 "Calendar" allows the user to add different events, time period, category color/label, and repeatability. 
 "Daily Tasks" is a checklist that allows the user to write any daily tasks and cross them off as they get done.
